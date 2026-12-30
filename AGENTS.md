@@ -6,6 +6,10 @@ Fizeau-DC 的发布流程维护在 [docs/RELEASE.md](docs/RELEASE.md)。
 
 涉及版本发布、创建 tag、触发 GitHub Actions 远程构建或创建 GitHub Release 时，先阅读并遵循该文档。
 
+## 安装流程
+
+安装或指导用户安装插件前，先阅读并遵循 [docs/INSTALL.md](docs/INSTALL.md)。
+
 ## 通用约束
 
 只保留按“用户要求的范围”过滤后仍属于该范围的内容；“可能有用”不得作为增加步骤、内容或方案的理由。
