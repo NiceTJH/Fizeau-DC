@@ -62,6 +62,13 @@ typedef float Luminance;
 #define MAX_LUMA     1.0f
 #define DEFAULT_LUMA 0.0f
 
+// Global DC dimming value: percentage of linear display output to keep.
+// 100 = no dimming, 0 = minimum output (5%).
+typedef uint8_t DcDimming;
+#define MIN_DC       0
+#define MAX_DC       100
+#define DEFAULT_DC   100
+
 typedef struct {
     float lo, hi;
 } ColorRange;

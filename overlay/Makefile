@@ -6,7 +6,7 @@ TOPDIR           ?=    $(CURDIR)
 
 # -----------------------------------------------
 
-APP_TITLE         =    Fizeau
+APP_TITLE         =    Fizeau-DC
 APP_AUTHOR        =    averne
 APP_ICON          =
 APP_VERSION       =    $(FZ_VERSION)

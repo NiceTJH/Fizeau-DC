@@ -32,6 +32,7 @@ enum FizeauProfileState: std::uint32_t {
 
 struct Context {
     bool is_lite = false, is_active = false;
+    DcDimming dc = DEFAULT_DC;
 
     FizeauProfileId internal_profile = FizeauProfileId_Invalid,
         external_profile = FizeauProfileId_Invalid;

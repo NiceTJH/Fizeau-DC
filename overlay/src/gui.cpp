@@ -15,6 +15,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Fizeau.  If not, see <http://www.gnu.org/licenses/>.
 
+#include <algorithm>
+
 #include "gui.hpp"
 
 namespace fz {
@@ -35,7 +37,7 @@ bool is_full(const ColorRange &range) {
 } // namespace
 
 tsl::elm::Element *ErrorGui::createUI() {
-    auto *frame = new tsl::elm::OverlayFrame("Fizeau", VERSION);
+    auto *frame = new tsl::elm::OverlayFrame("Fizeau-DC", VERSION);
 
     auto *drawer = new tsl::elm::CustomDrawer([this](tsl::gfx::Renderer *renderer, s32 x, s32 y, s32 w, s32 h) {
         renderer->drawString(format("%#x (%04d-%04d)", this->rc, R_MODULE(this->rc) + 2000, R_DESCRIPTION(this->rc)).c_str(),
@@ -44,7 +46,7 @@ tsl::elm::Element *ErrorGui::createUI() {
         renderer->drawString("Please make sure you are using the",   false, x, y + 110, 20, renderer->a(0xffff));
         renderer->drawString("latest release.",                      false, x, y + 130, 20, renderer->a(0xffff));
         renderer->drawString("Otherwise, make an issue on github:",  false, x, y + 150, 20, renderer->a(0xffff));
-        renderer->drawString("https://www.github.com/averne/Fizeau", false, x, y + 170, 18, renderer->a(0xffff));
+        renderer->drawString("https://github.com/NiceTJH/Fizeau-DC", false, x, y + 170, 18, renderer->a(0xffff));
     });
 
     frame->setContent(drawer);
@@ -69,6 +71,8 @@ FizeauOverlayGui::FizeauOverlayGui() {
         return;
 
     this->is_day = Clock::is_in_interval(this->config.profile.dawn_begin, this->config.profile.dusk_begin);
+    if (this->rc = fizeauSetDc(this->config.dc); R_FAILED(this->rc))
+        return;
 }
 
 FizeauOverlayGui::~FizeauOverlayGui() {
@@ -82,6 +86,22 @@ tsl::elm::Element *FizeauOverlayGui::createUI() {
             false, x, y + 20, 20, renderer->a(0xffff));
         renderer->drawString(format("In period: %s", this->is_day ? "day" : "night").c_str(),
             false, x, y + 45, 20, renderer->a(0xffff));
+    });
+
+    this->dc_slider = new tsl::elm::TrackBar("");
+    this->dc_slider->setProgress(this->config.dc);
+    this->dc_slider->setClickListener([this](std::uint64_t keys) {
+        if (keys & HidNpadButton_Y) {
+            this->dc_slider->setProgress(DEFAULT_DC);
+            this->config.dc = DEFAULT_DC;
+            this->rc = fizeauSetDc(this->config.dc);
+            return true;
+        }
+        return false;
+    });
+    this->dc_slider->setValueChangedListener([this](std::uint8_t val) {
+        this->config.dc = static_cast<DcDimming>(std::clamp<unsigned>(val, MIN_DC, MAX_DC));
+        this->rc = fizeauSetDc(this->config.dc);
     });
 
     this->active_button = new tsl::elm::ListItem("Correction active");
@@ -248,6 +268,7 @@ tsl::elm::Element *FizeauOverlayGui::createUI() {
     });
     this->range_button->setValue(is_full(this->is_day ? this->config.profile.day_settings.range : this->config.profile.night_settings.range) ? "Full" : "Limited");
 
+    this->dc_header         = new tsl::elm::CategoryHeader("");
     this->temp_header       = new tsl::elm::CategoryHeader("");
     this->sat_header        = new tsl::elm::CategoryHeader("");
     this->hue_header        = new tsl::elm::CategoryHeader("");
@@ -257,10 +278,12 @@ tsl::elm::Element *FizeauOverlayGui::createUI() {
     this->gamma_header      = new tsl::elm::CategoryHeader("");
     this->luma_header       = new tsl::elm::CategoryHeader("");
 
-    auto *frame = new tsl::elm::OverlayFrame("Fizeau", VERSION "-" COMMIT);
+    auto *frame = new tsl::elm::OverlayFrame("Fizeau-DC", VERSION "-" COMMIT);
     auto *list = new tsl::elm::List();
 
     list->addItem(this->info_header, 60);
+    list->addItem(this->dc_header);
+    list->addItem(this->dc_slider);
     list->addItem(this->active_button);
     list->addItem(this->apply_button);
     list->addItem(this->temp_header);
@@ -291,6 +314,7 @@ void FizeauOverlayGui::update() {
 
     this->is_day = Clock::is_in_interval(this->config.profile.dawn_begin, this->config.profile.dusk_begin);
 
+    this->dc_header->setText(format("DC dimming: %u%%", static_cast<unsigned>(this->config.dc)));
     this->temp_header->setText(format("Temperature: %u°K",
         this->is_day ? this->config.profile.day_settings.temperature : this->config.profile.night_settings.temperature));
     this->sat_header->setText(format("Saturation: %.2f",

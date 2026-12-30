@@ -1,6 +1,6 @@
-# <img src="https://github.com/user-attachments/assets/da73e423-2941-4869-a28b-dbf5a4d2db03" width=48> Fizeau
+# <img src="https://github.com/user-attachments/assets/da73e423-2941-4869-a28b-dbf5a4d2db03" width=48> Fizeau-DC
 
-Adjust the color of the screen of your Nintendo Switch.
+Adjust the color and brightness of the screen of your Nintendo Switch. Fizeau-DC is based on Fizeau v2.8.3 and adds a global DC dimming control.
 
 # Features
   - Modify the color temperature, saturation and hue of the display.
@@ -8,6 +8,7 @@ Adjust the color of the screen of your Nintendo Switch.
   - Tone mapping with programmable contrast, gamma, luminance, and color range.
   - Schedule settings to be applied at dusk/dawn, with smooth transitions.
   - Configurable screen dimming.
+  - Global DC dimming value saved in `config.ini`.
 
 # Images
 <p float="left">
@@ -18,7 +19,9 @@ Adjust the color of the screen of your Nintendo Switch.
 </p>
 
 # Installation
-Download the latest zip from the [release page](https://github.com/averne/Fizeau/releases/latest), unzip it to the root of your sd card (be careful to merge and not overwrite folders), and reboot.
+Download the latest zip from the [release page](https://github.com/NiceTJH/Fizeau-DC/releases/latest), unzip it to the root of your sd card (be careful to merge and not overwrite folders), and reboot.
+
+The repository does not contain the `nvnflinger_cmu` IPS patches. Keep the matching patches already present on your SD card, or copy them from the official Fizeau v2.8.3 release. The sysmodule and overlay must be updated together from the same Fizeau-DC release.
 
 Only the latest version of the [Atmosphère](https://github.com/Atmosphere-NX/Atmosphere) CFW is supported.
 
@@ -35,8 +38,8 @@ Settings are saved at `/switch/Fizeau/config.ini` and `/config/Fizeau/config.ini
 
 # Building
   - Compiling requires a working [devkitA64](https://devkitpro.org/wiki/devkitPro_pacman) installation, with package `switch-glm` installed. You also need `rsync` to be available (it should be by default on all major operating systems).
-  - Clone this repository recursively (`git clone --recursive https://github.com/averne/Fizeau`)
-  - Navigate to its directory (`cd Fizeau`).
+  - Clone this repository recursively (`git clone --recursive https://github.com/NiceTJH/Fizeau-DC`)
+  - Navigate to its directory (`cd Fizeau-DC`).
   - Run `make dist`.
   - You will find the output file in `out/`.
 
@@ -70,3 +73,11 @@ Official software uses precalculated default gamma ramps, and apply modification
 
 # Credits
   - [zakiph27](https://github.com/zakiph27) for the icon and testing.
+
+# License and attribution
+
+Fizeau is free software licensed under the GNU General Public License, version 2 or (at your option) any later version (GPL-2.0-or-later). See [LICENSE](LICENSE) for the full terms.
+
+This Fizeau-DC tree is based on [averne/Fizeau](https://github.com/averne/Fizeau) v2.8.3. The global DC dimming support is derived from the Fizeau-DC DC implementation. Modified files retain their original copyright and license headers.
+
+When distributing Fizeau-DC binaries, provide the corresponding source code and LICENSE, and retain the copyright and modification notices. The sysmodule (`exefs.nsp`) and overlay (`Fizeau.ovl`) share IPC structures and must be built from the same revision and released together; do not mix a new component with an old v2.8.3 component.

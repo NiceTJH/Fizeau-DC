@@ -273,6 +273,8 @@ Result ProfileManager::apply() {
             state    = FizeauProfileState::Night;
         }
 
+        settings.dc = this->context.dc;
+
         if (dim)
             settings.luminance = !external ? dimmed_luma_internal : dimmed_luma_external;
 

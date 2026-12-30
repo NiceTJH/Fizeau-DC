@@ -36,6 +36,7 @@ typedef enum {
     FizeauCommandId_SetProfile,
     FizeauCommandId_GetActiveProfileId,
     FizeauCommandId_SetActiveProfileId,
+    FizeauCommandId_SetDc,
 } FizeauCommandId;
 
 typedef enum {
@@ -60,6 +61,7 @@ typedef struct {
     Gamma       gamma;
     Luminance   luminance;
     ColorRange  range;
+    DcDimming   dc;
 } FizeauSettings;
 
 typedef struct {
@@ -87,6 +89,8 @@ Result fizeauSetProfile(FizeauProfileId id, FizeauProfile *profile);
 
 Result fizeauGetActiveProfileId(bool is_external, FizeauProfileId *id);
 Result fizeauSetActiveProfileId(bool is_external, FizeauProfileId id);
+
+Result fizeauSetDc(DcDimming dc);
 
 #ifdef __cplusplus
 }

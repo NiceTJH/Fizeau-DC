@@ -18,6 +18,7 @@
 #include <cstring>
 #include <type_traits>
 #include <utility>
+#include <algorithm>
 
 #include <common.hpp>
 
@@ -80,6 +81,15 @@ Result Server::command_handler(void *userdata, const IpcServerRequest *r, u8 *ou
                 return FIZEAU_MAKERESULT(INVALID_PROFILEID);
 
             (!external ? self->context.internal_profile : self->context.external_profile) = id;
+
+            if (auto rc = self->profile.apply(); R_FAILED(rc))
+                return rc;
+
+            break;
+        }
+        case FizeauCommandId_SetDc: {
+            self->context.dc = static_cast<DcDimming>(std::clamp<unsigned>(
+                *(DcDimming *)r->data.ptr, MIN_DC, MAX_DC));
 
             if (auto rc = self->profile.apply(); R_FAILED(rc))
                 return rc;

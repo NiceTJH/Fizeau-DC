@@ -29,3 +29,7 @@ misc/icon.svg
 !misc/default.ini
 
 .DS_Store
+
+.agents/skills/openspec-*
+.agents/skills/.openspec-target
+.claude/

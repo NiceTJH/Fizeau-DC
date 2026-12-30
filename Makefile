@@ -14,7 +14,7 @@ ifneq (, $(strip $(shell git status --porcelain 2>/dev/null)))
 export FZ_COMMIT    :=    $(addsuffix -dirty,$(FZ_COMMIT))
 endif
 
-DIST_TARGET       =    $(OUT)/Fizeau-$(FZ_VERSION)-$(FZ_COMMIT).zip
+DIST_TARGET       =    $(OUT)/Fizeau-DC-$(FZ_VERSION)-$(FZ_COMMIT).zip
 
 # -----------------------------------------------
 
@@ -26,12 +26,13 @@ all: $(MODULES)
 	@:
 
 dist: | all
-	@rm -rf $(OUT)/Fizeau-*-*.zip
+	@rm -rf $(OUT)/Fizeau*-*.zip
 
 	@mkdir -p $(OUT)/config/Fizeau
 	@mkdir -p $(OUT)/switch/Fizeau
 	@cp misc/default.ini $(OUT)/config/Fizeau/config.ini
 	@cp application/out/Fizeau.nro $(OUT)/switch/Fizeau/Fizeau.nro
+	@cp LICENSE $(OUT)/LICENSE
 
 	@mkdir -p $(OUT)/switch/.overlays
 	@cp overlay/out/Fizeau.ovl $(OUT)/switch/.overlays/Fizeau.ovl
@@ -44,8 +45,8 @@ dist: | all
 	@mkdir -p $(OUT)/atmosphere/exefs_patches/nvnflinger_cmu
 	@cp misc/patches/*.ips $(OUT)/atmosphere/exefs_patches/nvnflinger_cmu || :
 
-	@cd $(OUT) && zip -qr $(notdir $(DIST_TARGET)) atmosphere config switch -x "*.DS_Store"
-	@rm -r $(OUT)/atmosphere $(OUT)/config $(OUT)/switch
+	@cd $(OUT) && zip -qr $(notdir $(DIST_TARGET)) atmosphere config switch LICENSE -x "*.DS_Store"
+	@rm -r $(OUT)/atmosphere $(OUT)/config $(OUT)/switch $(OUT)/LICENSE
 	@echo Compressed release to $(DIST_TARGET)
 
 clean:

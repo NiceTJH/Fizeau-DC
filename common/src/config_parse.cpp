@@ -1,6 +1,7 @@
 #include <cstring>
 #include <cstdlib>
 #include <cstdint>
+#include <algorithm>
 
 #include "config.hpp"
 
@@ -137,6 +138,8 @@ int Config::ini_handler(void *user, const char *section, const char *name, const
         config->internal_profile = profile_name_to_id(v);
     } else if (MATCH_ENTRY("", "docked_profile")) {
         config->external_profile = profile_name_to_id(v);
+    } else if (MATCH_ENTRY("", "dc")) {
+        config->dc = static_cast<DcDimming>(std::clamp(atoi(v), MIN_DC, MAX_DC));
     } else if (std::strcmp(section, "profile") > 0) {
         auto id = profile_name_to_id(section);
         if (config->cur_profile_id != id && config->parse_profile_switch_action) {

@@ -388,7 +388,7 @@ void draw_background(Config &ctx, DkResHandle background_handle) {
 }
 
 Result draw_main_window(Config &ctx) {
-    if (!im::Begin("Fizeau, version " VERSION "-" COMMIT, nullptr, ImGuiWindowFlags_NoResize |
+    if (!im::Begin("Fizeau-DC, version " VERSION "-" COMMIT, nullptr, ImGuiWindowFlags_NoResize |
             ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove))
         return 0;
     FZ_SCOPEGUARD([] { im::End(); });
@@ -525,7 +525,7 @@ void draw_graph_window(Config &ctx) {
 }
 
 void draw_error_window(Config &ctx, Result error) {
-    if (!im::Begin("Fizeau, version " VERSION "-" COMMIT, nullptr, ImGuiWindowFlags_NoResize |
+    if (!im::Begin("Fizeau-DC, version " VERSION "-" COMMIT, nullptr, ImGuiWindowFlags_NoResize |
             ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove))
         return;
     FZ_SCOPEGUARD([] { im::End(); });
@@ -538,11 +538,11 @@ void draw_error_window(Config &ctx, Result error) {
     im::TextUnformatted(
 R"(An error happened.
 Please try rebooting your console, and checking your setup:
-    - updating Fizeau.
+    - updating Fizeau-DC.
     - updating your CFW.
 Only the latest version of the Atmosphère CFW is supported.
 
-You can submit an issue at https://www.github.com/averne/Fizeau.
+You can submit an issue at https://github.com/NiceTJH/Fizeau-DC.
 If you do so, please be as descriptive as possible.)"
     );
 }

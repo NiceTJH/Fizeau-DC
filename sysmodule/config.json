@@ -1,6 +1,6 @@
 {
     "version"                                       : "0",
-    "name"                                          : "Fizeau",
+    "name"                                          : "Fizeau-DC",
     "program_id"                                    : "0x0100000000000f12",
     "program_id_range_min"                          : "0x0100000000000f12",
     "program_id_range_max"                          : "0x0100000000000f12",

@@ -58,6 +58,20 @@ Cmu calculate_cmu(FizeauSettings &settings, Component components, Component filt
     if (components & Component_Blue)
         std::copy_n(coeffs.begin() + 6, 3, &cmu.krb);
 
+    // Apply DC dimming uniformly to the final CSC matrix. Scaling after the
+    // per-component copy keeps all three color channels balanced even when
+    // only some color-correction channels are enabled.
+    auto dc_pct = static_cast<float>(std::clamp<unsigned>(settings.dc, MIN_DC, MAX_DC)) / 100.0f;
+    if (dc_pct < 1.0f) {
+        auto dc_factor = 0.05f + 0.95f * std::pow(dc_pct, 2.2f);
+        auto scale_dc  = [dc_factor](QS18 &coeff) {
+            coeff = QS18(static_cast<float>(coeff) * dc_factor);
+        };
+        scale_dc(cmu.krr); scale_dc(cmu.kgr); scale_dc(cmu.kbr);
+        scale_dc(cmu.krg); scale_dc(cmu.kgg); scale_dc(cmu.kbg);
+        scale_dc(cmu.krb); scale_dc(cmu.kgb); scale_dc(cmu.kbb);
+    }
+
     // Calculate gamma ramps, with contrast offset
     float off = (1.0f - c) / 2.0f;
     degamma_ramp(cmu.lut_1.data(), cmu.lut_1.size(), DEFAULT_GAMMA, 12);                                // Set the LUT1 with a fixed gamma corresponding to the incoming data

@@ -50,6 +50,7 @@ void Config::read() {
         };
     }
 
+    this->dc = DEFAULT_DC;
     auto loc = Config::find_config();
     ini_parse(loc.data(), Config::ini_handler, this);
 
@@ -154,6 +155,7 @@ std::string Config::make() {
     std::string str;
 
     str += std::string(this->has_active_override ? "" : COMMENT) + "active            = " + (this->active ? "true" : "false") + '\n';
+    str += "dc                = " + std::to_string(std::clamp<unsigned>(this->dc, MIN_DC, MAX_DC)) + '\n';
     str += '\n';
 
 
@@ -246,6 +248,7 @@ Result Config::apply() {
 }
 
 Result Config::reset() {
+    this->dc = DEFAULT_DC;
     this->profile.day_settings.temperature = DEFAULT_TEMP,     this->profile.night_settings.temperature = DEFAULT_TEMP;
     this->profile.day_settings.saturation  = DEFAULT_SAT,      this->profile.night_settings.saturation  = DEFAULT_SAT;
     this->profile.day_settings.hue         = DEFAULT_HUE,      this->profile.night_settings.hue         = DEFAULT_HUE;
@@ -255,7 +258,9 @@ Result Config::reset() {
     this->profile.day_settings.range       = DEFAULT_RANGE,    this->profile.night_settings.range       = DEFAULT_RANGE;
     this->profile.components = Component_All;
     this->profile.filter     = Component_None;
-    return this->apply();
+    if (auto rc = this->apply(); R_FAILED(rc))
+        return rc;
+    return fizeauSetDc(this->dc);
 }
 
 Result Config::open_profile(FizeauProfileId id) {

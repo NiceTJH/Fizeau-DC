@@ -185,6 +185,7 @@ bool parse_config() {
         context.is_active        = config.active;
         context.internal_profile = config.internal_profile;
         context.external_profile = config.external_profile;
+        context.dc               = config.dc;
     }
 
     return true;

@@ -36,6 +36,7 @@ class Config {
             .gamma       = DEFAULT_GAMMA,
             .luminance   = DEFAULT_LUMA,
             .range       = DEFAULT_RANGE,
+            .dc          = DEFAULT_DC,
         };
 
     public:
@@ -46,6 +47,7 @@ class Config {
 
     public:
         bool active = true, has_active_override = false;
+        DcDimming dc = DEFAULT_DC;
 
         FizeauProfileId cur_profile_id = FizeauProfileId_Invalid,
             internal_profile = FizeauProfileId_Profile1, external_profile = FizeauProfileId_Profile1;

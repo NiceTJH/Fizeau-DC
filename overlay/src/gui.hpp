@@ -57,6 +57,7 @@ class FizeauOverlayGui: public tsl::Gui {
         Config config = {};
 
         tsl::elm::CustomDrawer      *info_header;
+        tsl::elm::TrackBar          *dc_slider;
         tsl::elm::ListItem          *active_button;
         tsl::elm::ListItem          *apply_button;
         tsl::elm::TrackBar          *temp_slider;
@@ -69,7 +70,7 @@ class FizeauOverlayGui: public tsl::Gui {
         tsl::elm::TrackBar          *luma_slider;
         tsl::elm::ListItem          *range_button;
 
-        tsl::elm::CategoryHeader *temp_header, *sat_header, *hue_header,
+        tsl::elm::CategoryHeader *dc_header, *temp_header, *sat_header, *hue_header,
             *components_header, *filter_header, *contrast_header, *gamma_header, *luma_header;
 };
 

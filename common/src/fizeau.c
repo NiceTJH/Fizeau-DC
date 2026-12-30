@@ -99,3 +99,7 @@ Result fizeauSetActiveProfileId(bool is_external, FizeauProfileId id) {
     } tmp = { is_external, id };
     return serviceDispatchIn(&g_fizeau_srv, FizeauCommandId_SetActiveProfileId, tmp);
 }
+
+Result fizeauSetDc(DcDimming dc) {
+    return serviceDispatchIn(&g_fizeau_srv, FizeauCommandId_SetDc, dc);
+}
