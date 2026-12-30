@@ -37,6 +37,7 @@ jobs:
 
     - name: Prepare release notes from annotated tag
       run: |
+        git fetch --force --tags origin
         git for-each-ref --format='%(contents)' "refs/tags/${GITHUB_REF_NAME}" > release_notes.md
         if [ ! -s release_notes.md ]; then
           printf 'Fizeau-DC %s\n' "${GITHUB_REF_NAME}" > release_notes.md
