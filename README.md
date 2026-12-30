@@ -1,83 +1,134 @@
-# <img src="https://github.com/user-attachments/assets/da73e423-2941-4869-a28b-dbf5a4d2db03" width=48> Fizeau-DC
+<div align="center">
+  <img src="application/icon.jpg" width="96" alt="Fizeau-DC logo">
 
-Adjust the color and brightness of the screen of your Nintendo Switch. Fizeau-DC is based on Fizeau v2.8.3 and adds a global DC dimming control.
+  # Fizeau-DC
 
-# Features
-  - Modify the color temperature, saturation and hue of the display.
-  - Selectively apply corrections to color channels, filter to one single component.
-  - Tone mapping with programmable contrast, gamma, luminance, and color range.
-  - Schedule settings to be applied at dusk/dawn, with smooth transitions.
-  - Configurable screen dimming.
-  - Global DC dimming value saved in `config.ini`.
+  *Global DC dimming and display color control for Nintendo Switch*
 
-# Images
-<p float="left">
-  <img src="https://github.com/user-attachments/assets/9c3fd0a2-1af2-44a8-a9a2-445b36610d7e" width="413" />
-  <img src="https://github.com/user-attachments/assets/3564a11f-b7eb-4d01-a20e-0491443b7978" width="413" />
-  <img src="https://github.com/user-attachments/assets/05eb1658-022f-4f72-a552-dfc62d476107" width="413" />
-  <img src="https://github.com/averne/Fizeau/assets/45773016/a5c4e32d-c7cd-4ef4-8298-d33e4984b79a" width="413" />
-</p>
+  [![Build](https://img.shields.io/github/actions/workflow/status/NiceTJH/Fizeau-DC/main.yml?style=flat-square&label=build)](https://github.com/NiceTJH/Fizeau-DC/actions)
+  [![Release](https://img.shields.io/github/v/release/NiceTJH/Fizeau-DC?style=flat-square)](https://github.com/NiceTJH/Fizeau-DC/releases/latest)
+  [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue?style=flat-square)](LICENSE)
 
-# Installation
-Download the latest zip from the [release page](https://github.com/NiceTJH/Fizeau-DC/releases/latest), unzip it to the root of your sd card (be careful to merge and not overwrite folders), and reboot.
+  [Features](#features) • [Installation](#installation) • [Usage](#usage) • [Configuration](#configuration) • [Building](#building)
+</div>
 
-The repository does not contain the `nvnflinger_cmu` IPS patches. Keep the matching patches already present on your SD card, or copy them from the official Fizeau v2.8.3 release. The sysmodule and overlay must be updated together from the same Fizeau-DC release.
+## Overview
 
-Only the latest version of the [Atmosphère](https://github.com/Atmosphere-NX/Atmosphere) CFW is supported.
+Fizeau-DC is a Nintendo Switch display customization tool based on [averne/Fizeau](https://github.com/averne/Fizeau) v2.8.3. It uses the Tegra CMU to adjust color and brightness and adds a single global DC dimming value that is saved in `config.ini`.
 
-If you want to use the overlay, you will need to set up Tesla (install [Tesla-Menu](https://github.com/WerWolv/Tesla-Menu) and [ovlloader](https://github.com/WerWolv/nx-ovlloader)). This isn't supported on firmware versions prior to 9.0.0.
+It is provided as a boot2 sysmodule with a Tesla-Menu overlay and an optional standalone NRO.
 
-## Supported firmwares
-Firmware versions 9.0.0 and later are supported. If you encounter an issue running this software on a particular version, please create an issue.
+## Features
 
-# Usage
-You can refer to the built-in help. Navigate with either the touchscreen or the D-pad buttons.
+- **Global DC dimming** — one 0–100 value, saved globally in `config.ini`, with a default of 100 (off).
+- **Pure brightness control** — DC uniformly scales the final CSC matrix in linear space, with a 5% minimum output floor.
+- **Real-time adjustment** — changing the overlay slider applies immediately; closing the overlay saves the value.
+- **Color control** — temperature, saturation, hue, and selectable color components.
+- **Tone mapping** — configurable contrast, gamma, luminance, and color range.
+- **Color filter** — selectively filter red, green, or blue.
+- **Scheduling** — day/night profiles with smooth dusk/dawn transitions.
+- **Two entry points** — Tesla overlay for quick access and an optional standalone application.
 
-## Settings
-Settings are saved at `/switch/Fizeau/config.ini` and `/config/Fizeau/config.ini` (in order of priority), which you can also edit.
+## Installation
 
-# Building
-  - Compiling requires a working [devkitA64](https://devkitpro.org/wiki/devkitPro_pacman) installation, with package `switch-glm` installed. You also need `rsync` to be available (it should be by default on all major operating systems).
-  - Clone this repository recursively (`git clone --recursive https://github.com/NiceTJH/Fizeau-DC`)
-  - Navigate to its directory (`cd Fizeau-DC`).
-  - Run `make dist`.
-  - You will find the output file in `out/`.
+### Requirements
 
-# How it works
-This software uses the CMU (Color Management Unit) built into the Tegra GPU of the Nintendo Switch. The purpose of this unit is to enable gamma correction/color gamut changes.
+- Latest [Atmosphère](https://github.com/Atmosphere-NX/Atmosphere) CFW
+- Switch firmware 9.0.0 or later
+- [Tesla-Menu](https://github.com/WerWolv/Tesla-Menu) and [ovlloader](https://github.com/WerWolv/nx-ovlloader) for the overlay
+- `nvnflinger_cmu` IPS patches matching the installed firmware
 
-The CMU works in 3 passes:
-- the first pass converts 8-bit sRGB data into a 12-bit linear colorspace, using a LUT (look-up table). Therefore, it also increases the precision of the color data.
-- the second pass is a dot product between the CSC (Color Space Correction) matrix and the RGB data, as illustrated below.
-  <p align="center"><img src="https://i.imgur.com/qrO2Xdo.png" width=300></p>
-- the third pass maps the 12-bit linear, now corrected color data back into 8-bit sRGB, using another LUT. Hence the precision after this pass is decreased. Moreover, this LUT is split into two parts: the first 512 entries map [0, 32), while the 448 other represent [32, 256). This allows greater precision for darker color components, which the human eye is more sensitive to.
+### Install
 
-Overview of the CMU pipeline:
-  <p align="center"><img src="https://i.imgur.com/pbca2eH.png"></p>
+1. Download the latest release zip from the [release page](https://github.com/NiceTJH/Fizeau-DC/releases/latest).
+2. Merge the contents into the root of your SD card.
+3. Keep any existing `config/Fizeau/config.ini` if you want to preserve your settings.
+4. Reboot the console.
+5. Open the Tesla menu with `L + Down + Right` and select **Fizeau-DC**.
 
-More detail can be found in the TRM (Tegra Reference Manual), section 24.3.14 (Display Color Management Unit).
+> [!IMPORTANT]
+> The release package does not include `nvnflinger_cmu` IPS patches. Keep the matching patches already present on your SD card, or copy them from the official Fizeau v2.8.3 release.
 
-Official software use the CMU for multiple purposes (the following images were generated using a script found [here](misc/cmu.py), with data dumped from running official software):
-- Represented below is the default CMU configuration. No correction is applied:
-  <p align="center"><img src="https://i.imgur.com/bSfIao7.png" width=500></p>
-- Color inversion is applied using the LUT2, which is simply inverted:
-  <p align="center"><img src="https://i.imgur.com/U7oSJYl.png" width=500></p>
-- Grayscale is implemented with the CSC, using the luminance function Y = 0.2126 * R + 0.7152 * G + 0.0722 * B on each component (the actual coefficients being 0.2109375, 0.7109375 and 0.0703125 due to the limited precision of CSC components which are 10-bit signed [Q1.8](https://en.wikipedia.org/wiki/Q_(number_format)) numbers):
-  <p align="center"><img src="https://i.imgur.com/UfviH8k.png" width=500></p>
-- Lastly, luminance correction, here with a luma=1.0 (color range correction is very similar):
-  <p align="center"><img src="https://i.imgur.com/fsLv1wr.png" width=500></p>
+> [!IMPORTANT]
+> The sysmodule (`exefs.nsp`) and overlay (`Fizeau.ovl`) must be updated together from the same Fizeau-DC release. Do not mix them with older Fizeau components.
 
-In addition, the color range of the external display is restricted using the HDMI AVI (Auxiliary Video Information) infoframe.
+## Usage
 
-Official software uses precalculated default gamma ramps, and apply modifications to those (the relevant function can be found at .text + 0x05c70 in 6.0.0 nvnflinger). However here gamma ramps are generated at runtime, which is both more elegant and easily enables non-default gamma. The generated LUT1 is byte-for-byte identical to the official one.
+Open the overlay and use the D-pad or touchscreen:
 
-# Credits
-  - [zakiph27](https://github.com/zakiph27) for the icon and testing.
+- **DC dimming** — the top slider controls global DC brightness. Press `Y` to reset it to 100.
+- **DC changes are immediate** — no reboot or “Apply settings” is required.
+- **Apply settings** — the existing button still applies the color profile settings.
+- **System brightness** — for a class-DC dimming result, keep the system brightness high and lower the DC value instead.
 
-# License and attribution
+The optional standalone application is available at `switch/Fizeau/Fizeau.nro`.
 
-Fizeau is free software licensed under the GNU General Public License, version 2 or (at your option) any later version (GPL-2.0-or-later). See [LICENSE](LICENSE) for the full terms.
+## Configuration
 
-This Fizeau-DC tree is based on [averne/Fizeau](https://github.com/averne/Fizeau) v2.8.3. The global DC dimming support is derived from the Fizeau-DC DC implementation. Modified files retain their original copyright and license headers.
+Settings are stored at `/switch/Fizeau/config.ini` or `/config/Fizeau/config.ini`, in that priority order.
 
-When distributing Fizeau-DC binaries, provide the corresponding source code and LICENSE, and retain the copyright and modification notices. The sysmodule (`exefs.nsp`) and overlay (`Fizeau.ovl`) share IPC structures and must be built from the same revision and released together; do not mix a new component with an old v2.8.3 component.
+The global DC value is a root-level setting:
+
+```ini
+dc = 100
+```
+
+- Range: `0`–`100`
+- `100`: no DC dimming
+- `0`: minimum output, approximately 5%
+- Missing `dc`: defaults to `100`
+
+The DC value is global and is not stored per profile or per day/night period.
+
+## Building
+
+Building requires [devkitA64](https://devkitpro.org/wiki/devkitPro_pacman), `switch-glm`, and `rsync`.
+
+```bash
+git clone --recursive https://github.com/NiceTJH/Fizeau-DC.git
+cd Fizeau-DC
+
+make -C common -j"$(nproc)"
+make dist -j"$(nproc)"
+```
+
+The release zip is written to `out/`. A Docker build wrapper is also available:
+
+```bash
+bash build-docker.sh
+```
+
+The release version is controlled by `FZ_VERSION` in `Makefile`. Release tags and builds are generated by pushing a matching tag; see [docs/RELEASE.md](docs/RELEASE.md) for the release process.
+
+## Project layout
+
+| Path | Purpose |
+|---|---|
+| `application/` | Optional standalone NRO |
+| `sysmodule/` | Boot2 sysmodule |
+| `overlay/` | Tesla-Menu overlay |
+| `common/` | Shared types, IPC, configuration, and color code |
+| `lib/` | Submodules and dependencies |
+| `misc/` | Default configuration and utility scripts |
+| `docs/` | Release documentation |
+
+## How it works
+
+Fizeau-DC configures the Tegra CMU in three stages:
+
+1. **LUT1** converts 8-bit sRGB input to linear light.
+2. **CSC** applies color and DC calculations.
+3. **LUT2** maps the corrected linear output back to sRGB.
+
+The DC value is applied as a uniform multiplier on the final CSC coefficients. This keeps the adjustment brightness-only, and changes to the CSC are tracked by the CMU reset detection so DC can be reapplied after display reinitialization.
+
+> [!NOTE]
+> DC dimming here is digital display-signal scaling through the CMU, not direct control of the panel backlight or PWM.
+
+## Credits
+
+- [averne/Fizeau](https://github.com/averne/Fizeau) — upstream project and original implementation
+- Fizeau-DC contributors — global DC dimming implementation and release automation
+- [zakiph27](https://github.com/zakiph27) — icon and testing
+
+Fizeau-DC is free software licensed under GPL-2.0-or-later. See [LICENSE](LICENSE) for the full license text.
