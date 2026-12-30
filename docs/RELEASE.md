@@ -31,7 +31,7 @@ git push origin v2.8.3-dc
 
 发布 tag 必须指向包含当前发布 workflow 的实际发布提交；后续提交或归档不要移动已经推送的 tag。后续版本沿用 `v<FZ_VERSION>-dc` 命名。
 
-只有推送 tag 才会触发远程发布构建，普通分支 push 和 pull request 不会触发。
+普通代码提交不推送 tag；只有推送 tag 才会触发远程发布构建，普通分支 push 和 pull request 不会触发。
 
 ### 3. 自动构建和发布
 
@@ -69,7 +69,7 @@ shasum -a 256 Fizeau-DC-*.zip
 - `config/Fizeau/config.ini`（根级 `dc = 100`）
 - `LICENSE`
 
-同时确认 GitHub Release 的 tag、标题、发布包文件名和 body 中的发布说明正确。
+AI 需要检查 Actions 构建结果和 GitHub Release 结果，确认 tag、标题、发布包文件名和 body 中的发布说明正确。
 
 ### 注意事项
 
