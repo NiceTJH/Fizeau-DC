@@ -110,6 +110,7 @@ int main(int argc, char **argv) {
     FZ_SCOPEGUARD([] { fz::gui::exit(); });
 
     bool is_active;
+    bool config_loaded = false;
     Result rc = fizeauIsServiceActive(&is_active);
     if (R_FAILED(rc) || !is_active) {
         LOG("Service not active: rc %#x, active %d\n", rc, is_active);
@@ -123,8 +124,17 @@ int main(int argc, char **argv) {
         rc = fizeauInitialize();
     FZ_SCOPEGUARD([] { fizeauExit(); });
 
-    if (R_SUCCEEDED(rc))
+    if (R_SUCCEEDED(rc)) {
+        u32 abi_version = 0;
+        rc = fizeauGetAbiVersion(&abi_version);
+        if (R_SUCCEEDED(rc) && abi_version != FIZEAU_ABI_VERSION)
+            rc = FIZEAU_MAKERESULT(INCOMPATIBLE_VERSION);
+    }
+
+    if (R_SUCCEEDED(rc)) {
         config.read();
+        config_loaded = true;
+    }
 
     if (R_SUCCEEDED(rc))
         rc = fizeauSetIsActive(config.active);
@@ -167,7 +177,8 @@ int main(int argc, char **argv) {
     }
 
     LOG("Exiting Fizeau\n");
-    config.write();
+    if (config_loaded)
+        config.write();
     fz::gfx::wait();
 
     return 0;

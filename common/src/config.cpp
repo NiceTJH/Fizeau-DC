@@ -220,9 +220,9 @@ void Config::write() {
 
     auto loc = Config::find_config();
     FILE *fp = std::fopen(loc.data(), "w");
-    FZ_SCOPEGUARD([&fp] { std::fclose(fp); });
     if (!fp)
         return;
+    FZ_SCOPEGUARD([&fp] { std::fclose(fp); });
 
     std::fwrite(str.c_str(), str.length(), 1, fp);
 }

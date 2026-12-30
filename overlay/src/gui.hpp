@@ -54,6 +54,7 @@ class FizeauOverlayGui: public tsl::Gui {
     private:
         Result rc;
         bool is_day;
+        bool save_config = false;
         Config config = {};
 
         tsl::elm::CustomDrawer      *info_header;

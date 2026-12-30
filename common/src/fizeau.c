@@ -101,5 +101,16 @@ Result fizeauSetActiveProfileId(bool is_external, FizeauProfileId id) {
 }
 
 Result fizeauSetDc(DcDimming dc) {
-    return serviceDispatchIn(&g_fizeau_srv, FizeauCommandId_SetDc, dc);
+    FizeauSetDcRequest req = { FIZEAU_IPC_MAGIC, dc };
+    return serviceDispatchIn(&g_fizeau_srv, FizeauCommandId_SetDc, req);
+}
+
+Result fizeauGetAbiVersion(uint32_t *version) {
+    uint32_t tmp;
+    Result rc = serviceDispatchOut(&g_fizeau_srv, FizeauCommandId_GetAbiVersion, tmp);
+
+    if (R_SUCCEEDED(rc) && version)
+        *version = tmp;
+
+    return rc;
 }

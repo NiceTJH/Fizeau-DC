@@ -54,6 +54,9 @@ Fizeau-DC 是基于 [averne/Fizeau](https://github.com/averne/Fizeau) v2.8.3 的
 > [!IMPORTANT]
 > sysmodule（`exefs.nsp`）和覆盖层（`Fizeau.ovl`）必须来自同一个 Fizeau-DC 发布版本并一起更新，不能与旧版 Fizeau 组件混用。
 
+> [!IMPORTANT]
+> 从 Fizeau_DC 升级时，请先删除 `switch/.overlays/DC-Dimming.ovl`，并删除 `switch/.overlays/` 下任何改名残留的旧版 `*Fizeau*.ovl`。旧组件的 IPC 结构不兼容，混用可能导致崩溃或配置损坏。
+
 ## 使用
 
 打开覆盖层后，可使用方向键或触摸屏操作：

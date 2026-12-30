@@ -60,7 +60,16 @@ FizeauOverlayGui::FizeauOverlayGui() {
     if (R_FAILED(rc))
         return;
 
+    std::uint32_t abi_version = 0;
+    if (this->rc = fizeauGetAbiVersion(&abi_version); R_FAILED(this->rc))
+        return;
+    if (abi_version != FIZEAU_ABI_VERSION) {
+        this->rc = FIZEAU_MAKERESULT(INCOMPATIBLE_VERSION);
+        return;
+    }
+
     tsl::hlp::doWithSDCardHandle([this] { this->config.read(); });
+    this->save_config = true;
 
     ApmPerformanceMode perf_mode;
     if (this->rc = apmGetPerformanceMode(&perf_mode); R_FAILED(this->rc))
@@ -76,7 +85,8 @@ FizeauOverlayGui::FizeauOverlayGui() {
 }
 
 FizeauOverlayGui::~FizeauOverlayGui() {
-    tsl::hlp::doWithSDCardHandle([this] { this->config.write(); });
+    if (this->save_config)
+        tsl::hlp::doWithSDCardHandle([this] { this->config.write(); });
     fizeauExit();
 }
 

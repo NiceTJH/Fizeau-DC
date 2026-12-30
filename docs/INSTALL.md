@@ -24,6 +24,7 @@ BACKUP_DIR=/path/to/backup/directory
 
 - `atmosphere/contents/0100000000000F12/`
 - `switch/.overlays/Fizeau.ovl`
+- `switch/.overlays/DC-Dimming.ovl`（旧 Fizeau_DC 入口，存在则备份）
 - `switch/Fizeau/Fizeau.nro`
 - `config/Fizeau/config.ini`
 - `atmosphere/exefs_patches/nvnflinger_cmu/`
@@ -54,6 +55,14 @@ unzip -l "$RELEASE_ZIP"
 
 不要删除或清空 SD 卡的 `atmosphere/`、`switch/` 或 `config/` 目录。
 
+升级自 Fizeau_DC 或更早的 Fizeau 时，先删除旧入口和不属于本发布包的旧 ABI 覆盖层副本（不存在则跳过）：
+
+```bash
+rm -f "$SD_ROOT/switch/.overlays/DC-Dimming.ovl"
+```
+
+`Fizeau.ovl` 由本发布包覆盖；不要保留任何其他 `*Fizeau*.ovl` 旧副本，旧组件的 IPC 结构不兼容，混用可能崩溃或写坏配置。
+
 如果用户已有 `config/Fizeau/config.ini` 且需要保留设置，安装时排除该文件：
 
 ```bash
@@ -82,6 +91,15 @@ for f in \
   LICENSE; do
   test -f "$SD_ROOT/$f" || { echo "MISSING: $f"; exit 1; }
 done
+```
+
+确认没有旧覆盖层残留：
+
+```bash
+if [ -e "$SD_ROOT/switch/.overlays/DC-Dimming.ovl" ]; then
+  echo "REMOVE: switch/.overlays/DC-Dimming.ovl"
+  exit 1
+fi
 ```
 
 确认 sysmodule、overlay 和独立程序与发布包一致：
@@ -123,9 +141,12 @@ find "$SD_ROOT/atmosphere/exefs_patches/nvnflinger_cmu" -maxdepth 1 -name '*.ips
 
 - `atmosphere/contents/0100000000000F12/`
 - `switch/.overlays/Fizeau.ovl`
+- `switch/.overlays/DC-Dimming.ovl`
 - `switch/Fizeau/Fizeau.nro`
 - `config/Fizeau/config.ini`
 
 回滚时不要删除 `atmosphere/exefs_patches/nvnflinger_cmu/`。
 
-禁止把不同版本的 `exefs.nsp` 与 `Fizeau.ovl` 混用；两者必须来自同一个发布包。
+如从 Fizeau_DC 升级，回滚时恢复 `switch/.overlays/DC-Dimming.ovl`，并删除本版本安装的 `switch/.overlays/Fizeau.ovl`。
+
+禁止把不同版本的 `exefs.nsp` 与 `Fizeau.ovl` 混用；两者必须来自同一个发布包。也不要保留旧版 `DC-Dimming.ovl` 或改名残留的旧版 `*Fizeau*.ovl`。

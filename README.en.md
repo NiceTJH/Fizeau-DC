@@ -54,6 +54,9 @@ It is provided as a boot2 sysmodule with a Tesla-Menu overlay and an optional st
 > [!IMPORTANT]
 > The sysmodule (`exefs.nsp`) and overlay (`Fizeau.ovl`) must be updated together from the same Fizeau-DC release. Do not mix them with older Fizeau components.
 
+> [!IMPORTANT]
+> When upgrading from Fizeau_DC, delete `switch/.overlays/DC-Dimming.ovl` and any renamed leftover older `*Fizeau*.ovl` under `switch/.overlays/`. Old components have an incompatible IPC layout; mixing them can crash the console or corrupt the configuration.
+
 ## Usage
 
 Open the overlay and use the D-pad or touchscreen:

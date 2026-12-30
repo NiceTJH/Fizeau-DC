@@ -36,7 +36,10 @@ typedef enum {
     FizeauCommandId_SetProfile,
     FizeauCommandId_GetActiveProfileId,
     FizeauCommandId_SetActiveProfileId,
-    FizeauCommandId_SetDc,
+    // 6-8 were used by Fizeau_DC for GetDcConfig, SetDcConfig and SetDcPreview.
+    // Keep those ids unused so a new client never lands in an old handler.
+    FizeauCommandId_SetDc = 10,
+    FizeauCommandId_GetAbiVersion = 11,
 } FizeauCommandId;
 
 typedef enum {
@@ -50,6 +53,7 @@ typedef enum {
 
 #define FIZEAU_RC_MODULE            R_MODULE(0xf12)
 #define FIZEAU_RC_INVALID_PROFILEID 1
+#define FIZEAU_RC_INCOMPATIBLE_VERSION 2
 
 #define FIZEAU_MAKERESULT(r) MAKERESULT(FIZEAU_RC_MODULE, FIZEAU_RC_ ## r)
 
@@ -75,6 +79,16 @@ typedef struct {
     Time dimming_timeout;
 } FizeauProfile;
 
+// Prefix for requests whose payload layout must match the current ABI. The
+// server rejects requests without this magic instead of reading stale bytes.
+#define FIZEAU_IPC_MAGIC   0x465A4443u
+#define FIZEAU_ABI_VERSION 1u
+
+typedef struct {
+    uint32_t magic;
+    uint32_t dc;
+} FizeauSetDcRequest;
+
 Result fizeauIsServiceActive(bool *out);
 Result fizeauInitialize();
 void fizeauExit();
@@ -91,6 +105,7 @@ Result fizeauGetActiveProfileId(bool is_external, FizeauProfileId *id);
 Result fizeauSetActiveProfileId(bool is_external, FizeauProfileId id);
 
 Result fizeauSetDc(DcDimming dc);
+Result fizeauGetAbiVersion(uint32_t *version);
 
 #ifdef __cplusplus
 }

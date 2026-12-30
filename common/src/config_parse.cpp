@@ -200,7 +200,12 @@ int Config::ini_handler(void *user, const char *section, const char *name, const
             config->profile.dimming_timeout = { 0, t.h, t.m };
         }
     } else {
-        return 0;
+        // Ignore unknown keys and sections instead of returning 0: inih treats a
+        // zero return as a parse error, which made main.cpp discard the entire
+        // configuration. This protects legacy Fizeau_DC files (for example the
+        // [dc] section and per-profile dc_day/dc_night keys) from disabling all
+        // settings at boot.
+        return 1;
     }
 
     return 1;
