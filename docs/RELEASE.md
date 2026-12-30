@@ -18,18 +18,18 @@ Fizeau-DC-<FZ_VERSION>-<短commit哈希>.zip
 
 ```bash
 cd /Users/tangjiahui/NiceTJH/Fizeau-DC
-git tag -a v2.8.3-dc 4b1e039 -m "Fizeau-DC 2.8.3" -m "<AI生成的发布说明>"
+git tag -a v2.8.3-dc <release-commit> -m "Fizeau-DC 2.8.3" -m "<AI生成的发布说明>"
 git push origin v2.8.3-dc
 ```
 
 也可以是：
 
 ```bash
-git tag -a v2.8.3-dc 4b1e039 -F /tmp/fizeau-dc-release-notes.md
+git tag -a v2.8.3-dc <release-commit> -F /tmp/fizeau-dc-release-notes.md
 git push origin v2.8.3-dc
 ```
 
-发布 tag 必须指向实际发布提交；后续提交或归档不要移动已经推送的 tag。后续版本沿用 `v<FZ_VERSION>-dc` 命名。
+发布 tag 必须指向包含当前发布 workflow 的实际发布提交；后续提交或归档不要移动已经推送的 tag。后续版本沿用 `v<FZ_VERSION>-dc` 命名。
 
 只有推送 tag 才会触发远程发布构建，普通分支 push 和 pull request 不会触发。
 
