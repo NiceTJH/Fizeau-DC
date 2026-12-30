@@ -21,6 +21,14 @@ jobs:
         fetch-tags: true
         submodules: recursive
 
+    - name: Verify tag matches FZ_VERSION
+      run: |
+        version="$(sed -n 's/^export FZ_VERSION *= *//p' Makefile | head -1 | tr -d '[:space:]')"
+        if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+          echo "Tag ${GITHUB_REF_NAME} does not match FZ_VERSION ${version}; expected v${version}" >&2
+          exit 1
+        fi
+
     - name: Build
       run: |
         git config --global --add safe.directory "$GITHUB_WORKSPACE"
